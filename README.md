@@ -44,6 +44,8 @@ Cliquez sur **Démarrer** pour animer le seul moteur avant droit, en vert sur la
 
 ## Archives SkyMind
 
+La [fiche de vérification de l’arrêt](docs/verification-arret.md) précise les mesures à demander à un atelier et comment comparer un relevé de vitesse avec une trace USB du même essai. Les archives disponibles ne permettent pas de déterminer la cause de l’arrêt observé.
+
 Le [compte rendu des essais USB au banc](docs/skymind-essais-au-banc.md) rassemble les observations des quatre moteurs du 5 novembre 2026 et l’analyse du journal du 12. L’intervalle de 207,2 ms relevé sur le Mac ne mesure pas la durée de rotation. Un [outil hors ligne](tools/verify-skymind.mjs) permet de contrôler les trois journaux de la reprise et de retrouver le [résultat agrégé](docs/skymind-verification.json).
 
 La [chronologie publique](tools/hobbits/chronologie.csv) permet de reproduire la [vérification avec Hobbits](docs/skymind-essais-au-banc.md#contrôle-de-la-chronologie-avec-hobbits) sans drone. Le [contrôle LIEF](tools/verify-lief.py) compare une bibliothèque locale à la référence du 12 novembre. Ces deux outils sont facultatifs.
