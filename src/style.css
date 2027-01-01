@@ -1180,6 +1180,11 @@ kbd.pressed {
   display: flex;
 }
 
+@media (min-width: 1151px) and (max-width: 1200px) {
+  nav {
+    gap: 14px;
+  }
+}
 @media (max-width: 1150px) {
   .mast .divider {
     margin-inline: 12px;
@@ -1571,6 +1576,13 @@ kbd.pressed {
     width: 20px;
     height: 20px;
     padding: 3px;
+  }
+}
+@media (max-width: 350px) {
+  .brand {
+    font-size: 0;
+    letter-spacing: 0;
+    gap: 0;
   }
 }
 @media (max-height: 700px) and (orientation: landscape) {

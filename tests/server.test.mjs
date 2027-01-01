@@ -20,6 +20,10 @@ test('Le serveur se limite aux ressources publiques et au diagnostic local', asy
   for (const path of ['/.git/config', '/server/usb.mjs', '/api/flight', '/src/../server/index.mjs']) {
     assert.equal((await get(path)).status, 404)
   }
+  for (const path of ['/api/motor', '/api/motor/start', '/api/motor/stop']) {
+    assert.equal((await get(path, { headers })).status, 404)
+    assert.equal((await get(path, { method: 'POST', headers })).status, 405)
+  }
   assert.equal((await get('/api/usb', { method: 'POST', headers })).status, 405)
   assert.equal((await get('/api/usb')).status, 403)
   assert.equal(

@@ -1,4 +1,5 @@
 import { openLive } from './live.js'
+import { setupMotorSimulation } from './motor.js'
 import { Flight } from './flight.js'
 import { controls } from './input.js'
 import { makeScene } from './scene.js'
@@ -13,6 +14,7 @@ const icon = (name) =>
   '<svg class="i" aria-hidden="true"><use href="/public/icons.svg#' + name + '"></use></svg>'
 for (const node of all('[data-icon]')) node.outerHTML = icon(node.dataset.icon)
 
+const resetMotor = setupMotorSimulation(el('motor'))
 const f = new Flight()
 const meters = instruments()
 const gallery = createMedia()
@@ -249,7 +251,8 @@ for (const btn of all('[data-panel]')) {
     if (name === 'journal') showJournal()
     if (name === 'media') gallery.render()
     if (name === 'device') checkUsb()
-    if (name === 'live' && el('device').open) el('device').close()
+    if (name === 'motor') resetMotor()
+    btn.closest('dialog')?.close()
     el(name).showModal()
     if (name === 'live') openLive()
   }
@@ -284,8 +287,10 @@ async function checkUsb() {
     unknown: 'DJI · USB détecté',
   }
   const label = found
-    ? sources[info.source] ?? sources.unknown
-    : info?.status === 'absent' ? 'DJI non détecté' : 'USB indisponible'
+    ? (sources[info.source] ?? sources.unknown)
+    : info?.status === 'absent'
+      ? 'DJI non détecté'
+      : 'USB indisponible'
   el('usb').textContent = label
   el('usb-detail').textContent = label
   el('usb').parentElement.classList.toggle('found', found)
@@ -337,13 +342,22 @@ makeScene(el('scene'))
   })
 requestAnimationFrame(update)
 
+const panelsByHash = new Map([
+  ['#usb', 'live'],
+  ['#moteur', 'motor'],
+])
 function openDiagnostic() {
-  if (location.hash === '#usb' && !document.querySelector('dialog[open]')) {
-    document.querySelector('[data-panel="live"]').click()
-  }
+  const name = panelsByHash.get(location.hash)
+  if (!name || el(name).open) return
+  const current = document.querySelector('dialog[open]')
+  if (current && !['live', 'motor'].includes(current.id)) return
+  current?.close()
+  document.querySelector('[data-panel="' + name + '"]').click()
 }
 window.addEventListener('hashchange', openDiagnostic)
-el('live').addEventListener('close', () => {
-  if (location.hash === '#usb') history.replaceState(null, '', location.pathname + location.search)
-})
+for (const [hash, name] of panelsByHash) {
+  el(name).addEventListener('close', () => {
+    if (location.hash === hash) history.replaceState(null, '', location.pathname + location.search)
+  })
+}
 openDiagnostic()

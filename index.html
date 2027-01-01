@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/src/media.css" />
     <script type="module" src="/src/main.js"></script>
     <link rel="stylesheet" href="/src/live.css" />
+    <link rel="stylesheet" href="/src/motor.css" />
   </head>
   <body>
     <div class="shell">
@@ -24,6 +25,19 @@
         </div>
         <nav aria-label="Espace de vol">
           <button aria-current="page" id="cockpit"><i data-icon="Gamepad2"></i><span>Pilotage</span></button>
+          <button
+            data-panel="motor"
+            aria-label="Moteur avant droit simulé"
+            title="Simuler le moteur avant droit"
+          >
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M10 9.7C6 3 12 1 16 3l-2.6 6.4M14.9 11.5c7.8-.2 6.5 6 3 8.5L13 14.8M10.8 14.8C7 21.6 2 17.5 2 13.5L9 12"
+              />
+            </svg>
+            <span>Moteur</span>
+          </button>
           <button data-panel="journal" aria-label="Journal de vol">
             <i data-icon="History"></i><span>Journal de vol</span>
           </button>
@@ -195,6 +209,107 @@
         </section>
       </main>
     </div>
+    <dialog id="motor" class="panel" aria-labelledby="motor-title" aria-describedby="motor-info">
+      <header>
+        <h2 id="motor-title">Moteur avant droit</h2>
+        <button class="icon" data-close aria-label="Fermer"><i data-icon="X"></i></button>
+      </header>
+      <div class="panel-body">
+        <div class="motor-readout">
+          <svg class="motor-craft" viewBox="0 0 224 224" aria-hidden="true">
+            <defs>
+              <linearGradient id="frame-shade" x2="0" y2="1">
+                <stop stop-color="#535e67" />
+                <stop offset="1" stop-color="#22282f" />
+              </linearGradient>
+              <g id="motor-guard">
+                <circle r="48" stroke="#525c64" stroke-width="4" fill="#14191c" />
+                <circle r="44" stroke="#30383e" fill="none" />
+                <path d="M-32-32 32 32M-32 32 32-32" stroke="#353f46" stroke-width="6" />
+              </g>
+              <g id="motor-hub">
+                <circle r="19" fill="#1c2429" stroke="currentColor" stroke-width="2" />
+                <circle
+                  r="13"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="6"
+                  stroke-dasharray="3.1 3.7"
+                />
+                <circle r="6" fill="currentColor" />
+                <circle r="3" fill="#101417" />
+              </g>
+            </defs>
+            <use href="#motor-guard" x="61" y="61" />
+            <use href="#motor-guard" x="163" y="61" />
+            <use href="#motor-guard" x="61" y="163" />
+            <use href="#motor-guard" x="163" y="163" />
+            <path d="M61 61 163 163M61 163 163 61" stroke="#47515a" stroke-width="12" />
+            <use href="#motor-hub" x="61" y="61" />
+            <use href="#motor-hub" x="61" y="163" />
+            <use href="#motor-hub" x="163" y="163" />
+            <g transform="translate(163 61)" class="motor-front">
+              <circle
+                r="45"
+                fill="currentColor"
+                fill-opacity=".08"
+                stroke="currentColor"
+                stroke-opacity=".6"
+                stroke-width="2"
+              />
+              <g class="motor-spin">
+                <use href="#motor-hub" />
+                <path d="M0-15V-9" stroke="#fff" stroke-width="3" />
+                <path
+                  d="M-29 0a29 29 0 0 1 29-29"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+              </g>
+            </g>
+            <path
+              d="M92 55 102 44H122L132 55 139 130 127 180H97L85 130Z"
+              fill="url(#frame-shade)"
+              stroke="#71808b"
+            />
+            <rect
+              x="101"
+              y="38"
+              width="22"
+              height="16"
+              rx="5"
+              fill="#101417"
+              stroke="#87959e"
+              stroke-width="2"
+            />
+            <path d="m105 30 7-7 7 7" fill="none" stroke="#acb7be" stroke-width="2" stroke-linecap="round" />
+            <path d="M97 82H127L130 135 122 163H102L94 135Z" fill="#1f252b" stroke="#65707c" />
+            <path d="M104 96H120M104 102H120M104 108H120" stroke="#535e69" stroke-width="2" />
+          </svg>
+          <div class="motor-display">
+            <b class="motor-badge">Simulation</b>
+            <span id="motor-state" role="status">Prêt</span>
+            <div class="motor-count" role="timer" aria-label="Temps restant">
+              <span id="motor-time">5,0</span><small> s</small>
+            </div>
+            <div class="motor-track" aria-hidden="true"><div id="motor-level"></div></div>
+            <span class="motor-caption">Temps restant</span>
+          </div>
+        </div>
+        <div class="motor-actions">
+          <button id="motor-start" type="button"><i data-icon="Play"></i>Démarrer</button>
+          <button id="motor-stop" type="button" disabled>
+            <svg width="14" height="14" aria-hidden="true">
+              <rect width="14" height="14" rx="3" fill="currentColor" />
+            </svg>
+            Arrêter
+          </button>
+        </div>
+        <p id="motor-info">Arrêt automatique après 5 secondes. Aucune commande envoyée au drone.</p>
+      </div>
+    </dialog>
     <dialog id="live" class="panel">
       <header>
         <h2>Télémétrie USB</h2>
@@ -216,6 +331,9 @@
             lecture seule.
           </div>
         </div>
+        <button data-panel="motor" class="secondary">
+          <i data-icon="Play"></i>Simuler le moteur avant droit
+        </button>
         <div class="line"><strong>Périphérique DJI</strong><span id="usb-detail"></span></div>
         <button data-panel="live" class="secondary">
           <i data-icon="Usb"></i>Télémétrie USB en lecture seule

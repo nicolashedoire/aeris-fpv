@@ -36,6 +36,12 @@ Reliez directement l’Avata 2 sous tension au Mac par USB. Ouvrez le [panneau d
 - Les coordonnées, identifiants, données brutes et champs de batterie ne sont ni publiés par le serveur ni enregistrés dans le journal. Le lecteur ne détache aucun pilote et ne modifie pas la configuration du drone.
 - Un message de liaison occupée peut signaler une autre fenêtre active ou une autre application qui utilise déjà le canal. Si le module natif manque, le simulateur reste disponible.
 
+## Moteur avant droit simulé
+
+Ouvrez **Moteur** dans la barre de navigation, ou le [panneau du moteur](http://127.0.0.1:4287/#moteur). Sur mobile, vous pouvez aussi choisir **Simulation** puis **Simuler le moteur avant droit**.
+
+Cliquez sur **Démarrer** pour animer le seul moteur avant droit, en vert sur la vue de dessus. **Arrêter** interrompt immédiatement la simulation. Chaque essai se termine automatiquement après cinq secondes. Fermer le panneau, masquer l’onglet ou quitter la fenêtre interrompt aussi l’essai, sans reprise automatique. L’animation fonctionne sans drone et n’envoie aucune commande USB.
+
 ## Archives SkyMind
 
 Le [compte rendu des essais USB au banc](docs/skymind-essais-au-banc.md) rassemble les observations des quatre moteurs du 5 novembre 2026 et l’analyse du journal du 12. L’intervalle de 207,2 ms relevé sur le Mac ne mesure pas la durée de rotation. Un [outil hors ligne](tools/verify-skymind.mjs) permet de contrôler les trois journaux de la reprise et de retrouver le [résultat agrégé](docs/skymind-verification.json).
