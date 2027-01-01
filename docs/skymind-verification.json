@@ -14,6 +14,11 @@
     "stopReplyRecorded": true,
     "stopIntentToReceiveMs": 2.6
   },
+  "hostReceives": {
+    "beforeStart": 124,
+    "betweenIntents": 0,
+    "afterStopIntent": 15
+  },
   "unpairedFrames": 130,
   "unpairedWithMatchingSequence": 0,
   "completed": false,

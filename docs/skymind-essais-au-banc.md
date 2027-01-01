@@ -46,6 +46,22 @@ Sur les 139 trames consignées pendant cet essai, le programme a associé neuf r
 
 Le programme du 12 a ensuite été modifié pour continuer à écouter pendant l’intervalle entre les deux demandes. Cette modification est postérieure à la capture. Aucun second essai physique n’est documenté. La cause de l’absence de réponse au démarrage reste inconnue.
 
+### Seconde lecture avec Kaitai Struct
+
+Le catalogue [re-list](https://github.com/extremecoders-re/re-list) réunit des outils d’analyse binaire. [Kaitai Struct](https://kaitai.io/) a servi à vérifier indépendamment la structure des 139 réceptions du journal du 12. Le [schéma en lecture seule](skymind-rx.ksy) ignore les données métier. Il a été compilé en JavaScript avec Kaitai Struct 0.11.0 dans un environnement de travail distinct d’Aeris.
+
+Les 139 réceptions correspondent chacune à une trame du journal. Les marqueurs et longueurs annoncées concordent pour les 139. La comparaison des numéros de séquence sur toutes les réceptions, indépendamment du classement du programme, confirme une correspondance pour l’arrêt et aucune pour le démarrage.
+
+| Intervalle sur l’horloge du Mac | Réceptions consignées |
+| --- | ---: |
+| Avant la première des deux demandes | 124 |
+| Entre les deux demandes | 0 |
+| À partir de la demande d’arrêt | 15 |
+
+Le programme initial n’écoutait pas pendant l’intervalle central. Le journal ne permet donc pas de conclure que le drone est resté silencieux. Le vérificateur Node recalcule ces trois effectifs sans dépendance supplémentaire.
+
+[Hobbits](https://github.com/Mahlet-Inc/hobbits) pourrait aider à visualiser des données binaires déjà enregistrées. Aucun outil spécifique à l’Avata 2 ou à la récupération de ces sources Python supprimées n’a été identifié dans le catalogue. Le traitement des données enregistrées ne peut pas restituer la mesure physique manquante.
+
 ## 1er janvier 2027 · Contrôle en lecture seule
 
 Le récepteur Aeris a lu 27 messages de télémétrie en six secondes sur le Mac. Le flux décrit l’attitude et les déplacements de l’appareil. Il ne donne pas le régime individuel des moteurs. Aucun ordre moteur n’a été envoyé pendant cette vérification.

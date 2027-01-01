@@ -83,6 +83,24 @@ function separateReads(log) {
 
 const ms = (seconds) => Math.round(seconds * 10000) / 10
 
+// This specific journal logged one complete frame for each receive event.
+function receptionWindows(events, start, stop) {
+  const counts = { beforeStart: 0, betweenIntents: 0, afterStopIntent: 0 }
+  let previous = -Infinity
+  for (const [i, event] of events.entries()) {
+    if (event.kind === 'frame') check(events[i - 1]?.kind === 'rx')
+    if (event.kind !== 'rx') continue
+    check(events[i + 1]?.kind === 'frame' && events[i + 1].hex === event.hex)
+    const time = event.monotonic
+    check(Number.isFinite(time) && time >= previous)
+    previous = time
+    if (time < start) counts.beforeStart++
+    else if (time < stop) counts.betweenIntents++
+    else counts.afterStopIntent++
+  }
+  return counts
+}
+
 export function summarize(before, trial, after) {
   for (const log of [before, trial, after]) {
     check(log.schema === 1 && log.started_utc.startsWith('2026-11-12T'))
@@ -125,6 +143,7 @@ export function summarize(before, trial, after) {
       stopReplyRecorded: found.has(9),
       stopIntentToReceiveMs: found.has(9) ? ms(found.get(9).time - stop) : null,
     },
+    hostReceives: receptionWindows(trial.events, start, stop),
     unpairedFrames: unpaired.length,
     unpairedWithMatchingSequence: candidates.length,
     completed: trial.completed,

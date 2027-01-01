@@ -69,11 +69,23 @@ test('a late reply to the first request does not confirm the second one', () => 
 test('counts possible sequence matches in discarded frames without treating them as proof', () => {
   const logs = fixture()
   const { events } = logs[1]
-  events.push({ kind: 'frame', matched: false, hex: events.at(-6).hex })
+  const hex = events.at(-6).hex
+  events.push({ kind: 'rx', monotonic: 0.62, hex }, { kind: 'frame', matched: false, hex })
   const report = summarize(...logs)
   assert.equal(report.unpairedFrames, 1)
   assert.equal(report.unpairedWithMatchingSequence, 1)
   assert.equal(report.host.startReplyRecorded, false)
+})
+
+test('counts receives without inferring what happened during an unobserved interval', () => {
+  const logs = fixture()
+  assert.deepEqual(summarize(...logs).hostReceives, { beforeStart: 8, betweenIntents: 0, afterStopIntent: 1 })
+  const hex = 'cd'.repeat(10)
+  logs[1].events.splice(-4, 0,
+    { kind: 'rx', monotonic: 0.45, hex }, { kind: 'frame', matched: false, hex })
+  assert.equal(summarize(...logs).hostReceives.betweenIntents, 1)
+  logs[1].events.splice(-5, 1)
+  assert.throws(() => summarize(...logs))
 })
 
 test('missing replies leave the rotation duration unknown', () => {
