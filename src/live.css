@@ -1,0 +1,198 @@
+#live {
+  --cyan: #66e4f6;
+  width: min(660px, calc(100vw - 28px));
+  overflow: auto;
+}
+#live .live-bar,
+#live .live-foot,
+#live [role='status'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#live .live-bar,
+#live .live-foot {
+  justify-content: space-between;
+  font-size: 13px;
+}
+#live [role='status']::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px #ffffff0b;
+}
+#live [role='status'] {
+  color: #ffbf83;
+}
+#live [data-state='active'] [role='status'] {
+  color: var(--cyan);
+}
+#live [data-state='active'] [role='status']::before {
+  box-shadow: 0 0 0 4px #66e4f620;
+}
+#live
+  :is([data-state='waiting'], [data-state='stopped'], [data-state='end'], [data-state='hidden'])
+  [role='status'] {
+  color: #bcc3ca;
+}
+#live .live-bar button {
+  background: #66e4f614;
+  padding: 8px 14px;
+  color: var(--cyan);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+}
+#live .live-bar button:hover {
+  background: #66e4f62b;
+}
+#live button:focus-visible {
+  outline-color: var(--cyan);
+}
+#live .live-board {
+  display: grid;
+  grid-template-columns: 41% minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  margin: 16px 0;
+}
+#live .live-dial {
+  width: 100%;
+  max-width: 246px;
+  color: var(--cyan);
+  margin: auto;
+}
+#live .live-dial text {
+  font: 500 11px var(--mono);
+  stroke: none;
+}
+#live .live-idle {
+  fill: #a9b5bd;
+  letter-spacing: 1.4px;
+}
+#live [data-state='active'] .live-idle,
+#live #live-body:not([data-state='active']) :is(.live-bank, .live-sight) {
+  display: none;
+}
+#live .live-bank {
+  transform-origin: 128px 128px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #live .live-bank,
+  #live .live-pitch {
+    transition: transform 320ms ease-out;
+  }
+}
+#live .live-velocity > div:not(.live-components) {
+  display: flex;
+  align-items: baseline;
+  padding-block: 13px;
+  border-bottom: 1px solid #34393e;
+}
+#live .live-velocity > div:first-child {
+  padding-top: 0;
+}
+#live .live-velocity > div > span {
+  margin-right: auto;
+}
+#live .live-board span,
+#live .live-angles span,
+#live .live-foot span {
+  color: #b6bec7;
+  font-size: 13px;
+}
+#live [data-reading] {
+  font: 600 21px/1.3 var(--mono);
+  letter-spacing: -0.6px;
+}
+#live small {
+  display: inline-block;
+  margin-left: 5px;
+  font-size: 12px;
+  color: #abb4bc;
+}
+#live .live-velocity > div > small {
+  width: 23px;
+}
+#live .live-angles,
+#live .live-components {
+  display: grid;
+  text-align: center;
+}
+#live .live-components {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 14px;
+}
+#live .live-components [data-reading] {
+  font-size: 16px;
+}
+#live .live-angles {
+  grid-template-columns: repeat(3, 1fr);
+  background: #101417;
+  border-radius: 12px;
+  padding-block: 13px;
+}
+#live .live-angles > div + div,
+#live .live-components > div + div {
+  border-left: 1px solid #34393e;
+}
+#live .live-angles span,
+#live .live-components span {
+  display: block;
+  margin: 0 0 3px;
+  font-size: 12px;
+}
+#live .live-angles small {
+  font: 600 17px var(--mono);
+  margin-left: 1px;
+}
+#live [data-state='active'] .live-angles b,
+#live .live-foot strong {
+  color: var(--cyan);
+}
+#live .live-foot {
+  margin-top: 18px;
+}
+#live #live-body p {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 7px 0 0;
+}
+@media (max-width: 610px) {
+  #live #live-body {
+    padding: 16px;
+  }
+  #live .live-board {
+    gap: 12px;
+    grid-template-columns: 36% 1fr;
+  }
+  #live .live-velocity > div:not(.live-components) {
+    padding-block: 9px;
+  }
+  #live .live-board span,
+  #live .live-foot span {
+    font-size: 12px;
+  }
+  #live [data-reading] {
+    font-size: 17px;
+  }
+}
+@media (max-width: 495px) {
+  #live .live-board {
+    grid-template-columns: 1fr;
+    margin-block: 8px 14px;
+  }
+  #live .live-dial {
+    width: min(185px, 24dvh);
+  }
+  #live .live-angles b {
+    font-size: 15px;
+  }
+  #live .live-components {
+    margin-top: 10px;
+  }
+}

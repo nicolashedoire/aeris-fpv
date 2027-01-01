@@ -1,0 +1,87 @@
+# Aeris FPV
+
+Cockpit web local en français pour consulter la télémétrie USB d’un DJI Avata 2 sur Mac et s’entraîner au pilotage en simulation.
+
+**Aucune commande de vol ne part vers le drone.** Les mesures USB réelles apparaissent uniquement dans le panneau bleu de télémétrie. Le paysage, la carte, le niveau de batterie et les instruments du simulateur sont fictifs.
+
+![Cockpit Aeris en vol de démonstration](docs/cockpit.png)
+
+## Démarrer
+
+Le simulateur et le diagnostic de présence USB fonctionnent avec Node.js 22 ou plus récent, sans paquet npm supplémentaire.
+
+```sh
+git clone https://github.com/nicolashedoire/aeris-fpv.git
+cd aeris-fpv
+npm start
+```
+
+Ouvrez [Aeris sur cet ordinateur](http://127.0.0.1:4287). Sur Mac, vous pouvez aussi double-cliquer sur `Lancer Aeris.command`. Gardez le terminal ouvert pendant l’utilisation. Pour arrêter le serveur, utilisez Ctrl+C. Si le port est occupé, lancez par exemple `PORT=4290 npm start`.
+
+## Télémétrie réelle sur macOS
+
+Le récepteur facultatif nécessite un compilateur C, libusb 1.0 et pkg-config. Avec les outils en ligne de commande Apple, Homebrew et Node déjà installés, exécutez ces commandes dans le dossier du projet.
+
+```sh
+brew install libusb pkgconf
+npm run usb
+npm start
+```
+
+Branchez un seul appareil par USB. Sur un Avata 2 sous tension, ouvrez le [panneau de télémétrie](http://127.0.0.1:4287/#usb) ou cliquez sur **Télémétrie USB** en bas à gauche. Le récepteur attend les messages spontanés. Fermer le panneau, masquer l’onglet ou choisir **Arrêter** interrompt la lecture. Une session dure deux minutes au maximum. Vous pouvez ensuite la relancer.
+
+- Les deux contrôles d’intégrité et la taille de chaque message sont vérifiés avant affichage. Les mesures sont effacées après 2,5 secondes sans mise à jour. Le mode USB ne se rabat jamais sur des données de simulation.
+- Le décodage de la hauteur relative, de la vitesse et de l’attitude est expérimental. La compatibilité dépend du matériel et du micrologiciel. Vérification au repos uniquement. Les axes et les unités en mouvement restent à valider. Ne pas utiliser pour naviguer, piloter ou déterminer si les moteurs sont à l’arrêt.
+- Les coordonnées, identifiants, données brutes et champs de batterie ne sont ni publiés par le serveur ni enregistrés dans le journal. Le lecteur ne détache aucun pilote et ne modifie pas la configuration du drone.
+- Un message de liaison occupée peut signaler une autre fenêtre active ou une autre application qui utilise déjà le canal. Si le module natif manque, le simulateur reste disponible.
+
+## Premier vol simulé
+
+- **Vol démo** effectue un circuit automatique de 43 secondes depuis la base jusqu’à environ 62 m de distance et 17 m de hauteur, puis revient se poser. Agissez sur un axe pour reprendre la main.
+- **Décoller** stabilise le drone virtuel à 2,5 m. Choisissez Ciné, Normal ou Sport pour des vitesses horizontales maximales de 4, 9 ou 16 m/s.
+- **Retour** rejoint le point H et atterrit. **Atterrir** lance une descente à la position actuelle. Le rayon d’exercice est de 180 m et le plafond de 90 m.
+- Cliquez sur la carte pour voir la trajectoire. L’ouverture d’un panneau, le changement de fenêtre ou la perte d’une commande tactile suspend le vol. Utilisez **Reprendre** pour continuer.
+
+| Commande | AZERTY | QWERTY |
+| --- | --- | --- |
+| Monter / descendre | Z / S | W / S |
+| Pivoter à gauche / à droite | Q / D | A / D |
+| Avancer / reculer | ↑ / ↓ | ↑ / ↓ |
+| Translation latérale | ← / → | ← / → |
+| Pause et reprise en vol | Espace | Espace |
+| Photo ou démarrage et arrêt vidéo | C | C |
+| Plein écran | F | F |
+
+Utilisez les manches à la souris ou avec deux doigts. Pour une manette à deux sticks, activez **Manette de jeu standard** dans les réglages, puis appuyez sur un bouton avec les axes centrés. Le navigateur doit la reconnaître avec le profil Gamepad standard. La compatibilité avec une radiocommande DJI n’a pas été vérifiée.
+
+## DJI Avata 2
+
+DJI indique que [l’Avata 2 ne prend pas en charge les SDK Mobile, Windows ou Onboard](https://support.dji.com/help/content?customId=01700000763&lang=en&paperDocType=ARTICLE&re=US&spaceId=17). Sa [FAQ](https://www.dji.com/fr/avata-2/faq) décrit le transfert de fichiers vers un ordinateur par USB et les accessoires nécessaires au vol réel.
+
+| Casque | Commande compatible |
+| --- | --- |
+| Goggles 3 ou Goggles N3 | RC Motion 3 ou FPV Remote Controller 3 |
+| Goggles 2 ou Goggles Integra | RC Motion 2 ou FPV Remote Controller 2 |
+
+Le profil Avata 2 est prédéfini. Le diagnostic de présence macOS lit le registre USB avec `ioreg` et renvoie seulement deux champs, `status` et `storage`. Il ne confirme pas le modèle exact. Le récepteur de télémétrie est distinct et reste inactif tant que son panneau est fermé. Les autres systèmes peuvent exécuter le simulateur sans détection USB.
+
+## Médias et données locales
+
+- Le serveur écoute uniquement sur `127.0.0.1`. Il fournit les ressources du cockpit et le diagnostic en lecture seule. Pas de compte, de télémétrie distante ni de service tiers requis.
+- Dans **Médias**, choisissez les photos et vidéos sur votre ordinateur ou le disque du drone. Le navigateur les lit localement selon les codecs disponibles. Retirer un média de la galerie conserve le fichier d’origine.
+- Les captures du simulateur montrent le paysage sans instruments. La vidéo est muette, limitée à deux minutes par prise et dépend de MediaRecorder. Téléchargez les prises avant de recharger ou fermer la page.
+- Le journal conserve les 30 derniers bilans de simulation dans le stockage local du navigateur. Les trajectoires détaillées restent en mémoire.
+
+## Développement
+
+`npm test` lance les tests du moteur, du diagnostic USB et du serveur avec le lanceur intégré à Node.js. Les tests utilisent des périphériques fictifs. La commande `npm run usb` vérifie également le décodeur sur une trame fictive et des données altérées avant de compiler le récepteur.
+
+- `src/flight.js` calcule le mouvement, les limites et le vol automatique. Ce modèle simplifié ne simule ni les obstacles ni l’aérodynamique exacte de l’appareil.
+- `src/scene.js` projette le panorama sur un cylindre et un plan d’eau dans WebGL 2. La vue arrière réutilise le paysage en miroir. Un rendu Canvas prend le relais sans WebGL.
+- `src/map.js` dessine une carte fictive. Elle ne sert pas à la navigation réelle.
+- `native/listen.c` lit le canal entrant uniquement. `native/telemetry.h` limite le décodage aux sept champs admis. Le format général des données OSD est décrit dans [les travaux de Christof sur la télémétrie DJI](https://www.digidow.eu/publications/2021-christof-masterthesis/Christof_2021_MasterThesis_DJIProtocolReverseEngineering.pdf#page=56).
+- `server/usb.mjs` gère la détection. `server/telemetry.mjs` renvoie les mesures validées par un flux NDJSON local. Ces modules sont indépendants du moteur de simulation.
+
+### Ressources
+
+Le [panorama](public/atlantic.png) a été généré avec ImageGen à partir de cette [description](docs/landscape-prompt.txt). Les polices [Manrope](docs/licenses/manrope.txt) et [JetBrains Mono](docs/licenses/jetbrains-mono.txt) et les [icônes Lucide](docs/licenses/lucide.txt) sont incluses avec leurs licences. Mention intégrée à la police Manrope © 2019 The Manrope Project Authors. Projet indépendant de DJI.

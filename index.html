@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111316" />
+    <title>Aeris FPV — Pilotage simulé</title>
+    <link rel="icon" type="image/svg+xml" href="/public/mark.svg" />
+    <link rel="preload" href="/public/atlantic.png" as="image" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/media.css" />
+    <script type="module" src="/src/main.js"></script>
+    <link rel="stylesheet" href="/src/live.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="mast">
+        <div class="identity">
+          <div class="brand"><img src="/public/mark.svg" alt="" width="34" height="32" />AERIS</div>
+          <span class="divider"></span>
+          <button data-panel="device" class="device" aria-label="DJI Avata 2, état USB">
+            <i data-icon="Drone"></i><span>DJI Avata 2</span><i data-icon="ChevronDown"></i>
+          </button>
+        </div>
+        <nav aria-label="Espace de vol">
+          <button aria-current="page" id="cockpit"><i data-icon="Gamepad2"></i><span>Pilotage</span></button>
+          <button data-panel="journal" aria-label="Journal de vol">
+            <i data-icon="History"></i><span>Journal de vol</span>
+          </button>
+          <button data-panel="media" aria-label="Médias"><i data-icon="Image"></i><span>Médias</span></button>
+        </nav>
+        <div class="utilities">
+          <button data-panel="device" class="simulation"><b></b>Simulation</button>
+          <span class="divider"></span>
+          <button
+            data-panel="keyboard"
+            class="icon"
+            title="Raccourcis clavier"
+            aria-label="Raccourcis clavier"
+          >
+            <i data-icon="Keyboard"></i>
+          </button>
+          <button data-panel="settings" class="icon" title="Réglages" aria-label="Réglages">
+            <i data-icon="Settings"></i>
+          </button>
+        </div>
+      </header>
+      <main>
+        <section id="view" aria-label="Vue FPV simulée">
+          <canvas
+            id="scene"
+            role="img"
+            aria-label="Îles Féroé, panorama virtuel de falaises au-dessus de l'Atlantique"
+          ></canvas>
+          <div class="scrim"></div>
+          <div id="grid" hidden></div>
+          <div class="hud-top hud-left">
+            <div class="glass state">
+              <span class="status-dot"></span><span id="state" role="status">Au sol</span>
+            </div>
+            <div class="immersive-sim">Simulation</div>
+          </div>
+          <div class="hud-top hud-right">
+            <div class="charge" title="Batterie simulée">
+              <span id="battery">100 %</span><span class="cell"><span></span></span>
+            </div>
+            <button class="icon glass" id="fullscreen" aria-label="Plein écran" title="Plein écran">
+              <i data-icon="Maximize"></i>
+            </button>
+          </div>
+          <div class="compass" aria-label="Cap">
+            <div id="directions"></div>
+            <div class="bearing"><span id="heading">000°</span></div>
+          </div>
+          <div class="tape left" id="speed">
+            <div class="scale" aria-hidden="true"></div>
+            <div class="indicator"><strong>0,0</strong><small>m/s</small></div>
+            <span class="unit-label">Vitesse</span>
+          </div>
+          <div class="tape right" id="altitude">
+            <div class="scale" aria-hidden="true"></div>
+            <div class="indicator"><strong>0,0</strong><small>m</small></div>
+            <span class="unit-label">Altitude</span>
+          </div>
+          <div class="reticle" aria-hidden="true">
+            <svg width="106" height="42" viewBox="0 0 106 42" fill="none">
+              <path
+                d="M2 21h29l5 5m34 0 5-5h29M53 6v6m0 18v6"
+                stroke="white"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <circle cx="53" cy="21" r="3" fill="#cefc68" />
+            </svg>
+          </div>
+          <button
+            id="minimap"
+            class="map"
+            data-panel="chart"
+            title="Agrandir la carte simulée"
+            aria-label="Agrandir la carte simulée"
+          >
+            <canvas width="440" height="258"></canvas><i data-icon="Maximize2"></i><span>N</span>
+          </button>
+          <div class="stats">
+            <div>
+              <span class="reading"><i data-icon="Timer"></i><span id="timer">00:00</span></span
+              ><small>Temps de vol</small>
+            </div>
+            <div>
+              <span class="reading"><i data-icon="House"></i><span id="distance">0,0</span><em>m</em></span
+              ><small>Distance</small>
+            </div>
+            <div>
+              <span class="reading"
+                ><i data-icon="ArrowUpDown"></i><span id="vertical">0,0</span><em>m/s</em></span
+              ><small>Vit. verticale</small>
+            </div>
+          </div>
+          <div class="camera">
+            <button id="zoom" class="round glass" title="Changer le zoom" aria-label="Changer le zoom">
+              1×
+            </button>
+            <button id="capture" title="Prendre une photo" aria-label="Prendre une photo">
+              <span></span>
+            </button>
+            <button id="swap" class="round glass" title="Passer en vidéo" aria-label="Passer en vidéo">
+              <i data-icon="Video"></i>
+            </button>
+            <div id="recording" hidden>REC</div>
+          </div>
+          <div id="toast" role="status" hidden></div>
+          <button id="resume" class="glass" hidden><i data-icon="Play"></i>Reprendre</button>
+        </section>
+        <section class="deck" aria-label="Commandes de simulation">
+          <div class="controls">
+            <div class="side port">
+              <div class="stick" id="throttle" role="group" aria-label="Altitude et rotation">
+                <div class="ticks"></div>
+                <div class="rim"></div>
+                <div class="axes"></div>
+                <div class="knob"></div>
+              </div>
+              <div class="hints">
+                <div>
+                  Altitude<span><kbd id="up">Z</kbd><kbd id="down">S</kbd></span>
+                </div>
+                <div>
+                  Rotation<span><kbd id="left">Q</kbd><kbd id="right">D</kbd></span>
+                </div>
+              </div>
+            </div>
+            <div class="center">
+              <div class="profiles" role="group" aria-label="Mode de vol">
+                <button data-mode="cine" aria-pressed="false" title="4 m/s maximum">Ciné</button>
+                <button data-mode="normal" aria-pressed="true" title="9 m/s maximum">Normal</button>
+                <button data-mode="sport" aria-pressed="false" title="16 m/s maximum">Sport</button>
+              </div>
+              <div class="actions">
+                <button id="launch" class="primary"><i data-icon="ArrowUpFromLine"></i>Décoller</button>
+                <button id="demo"><i data-icon="Play"></i>Vol démo</button>
+                <button id="home" hidden><i data-icon="House"></i>Retour</button>
+                <button id="pause" class="icon" hidden title="Pause" aria-label="Pause">
+                  <i data-icon="Pause"></i>
+                </button>
+              </div>
+            </div>
+            <div class="side starboard">
+              <div class="stick" id="motion" role="group" aria-label="Déplacements">
+                <div class="ticks"></div>
+                <div class="rim"></div>
+                <div class="axes"></div>
+                <div class="knob"></div>
+              </div>
+              <div class="hints">
+                <div>
+                  Avancer / Reculer<span><kbd id="fwd">↑</kbd><kbd id="back">↓</kbd></span>
+                </div>
+                <div>
+                  Dépl. latéral<span><kbd id="west">←</kbd><kbd id="east">→</kbd></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="foot">
+            <button data-panel="live" title="Télémétrie USB en lecture seule">
+              <i data-icon="Usb"></i><span id="usb">Détection USB…</span><i data-icon="ChevronRight"></i>
+            </button>
+            <span>Simulation uniquement · Aucune commande envoyée au drone</span>
+            <button data-panel="keyboard">
+              <i data-icon="Keyboard"></i><span id="layout">Clavier AZERTY</span
+              ><i data-icon="ChevronDown"></i>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog id="live" class="panel">
+      <header>
+        <h2>Télémétrie USB</h2>
+        <button class="icon" data-close aria-label="Fermer"><i data-icon="X"></i></button>
+      </header>
+      <div class="panel-body" id="live-body"></div>
+    </dialog>
+    <dialog id="device" class="panel">
+      <header>
+        <h2>DJI Avata 2</h2>
+        <button class="icon" data-close aria-label="Fermer"><i data-icon="X"></i></button>
+      </header>
+      <div class="panel-body">
+        <div class="notice">
+          <i data-icon="Drone"></i>
+          <div>
+            <h3>Simulation uniquement</h3>
+            Les commandes du cockpit agissent sur le drone virtuel. La télémétrie USB est séparée et en
+            lecture seule.
+          </div>
+        </div>
+        <div class="line"><strong>Périphérique DJI</strong><span id="usb-detail"></span></div>
+        <button data-panel="live" class="secondary">
+          <i data-icon="Usb"></i>Télémétrie USB en lecture seule
+        </button>
+        <div class="line"><strong>Commande de vol USB</strong><span>Non disponible</span></div>
+        <p>
+          La détection vérifie la présence d’un périphérique DJI sur ce Mac. Le serveur ne renvoie aucun
+          numéro de série. Il n’ouvre aucun fichier du drone.
+        </p>
+        <p>
+          DJI documente le câble USB de l’Avata 2 pour le transfert des fichiers. Pour le vol réel, utilisez
+          un casque DJI Goggles et une radiocommande compatibles. L’Avata 2 ne prend pas en charge les SDK
+          Mobile, Windows ou Onboard de DJI.
+        </p>
+        <div class="line">
+          <strong>Goggles 3 ou N3</strong><span>RC Motion 3 ou FPV Remote Controller 3</span>
+        </div>
+        <div class="line">
+          <strong>Goggles 2 ou Integra</strong><span>RC Motion 2 ou FPV Remote Controller 2</span>
+        </div>
+        <a href="https://www.dji.com/fr/avata-2/faq" rel="noreferrer" target="_blank"
+          >Compatibilités DJI <i data-icon="MoveUpRight"></i
+        ></a>
+        <a
+          href="https://support.dji.com/help/content?customId=01700000763&amp;lang=en&amp;paperDocType=ARTICLE&amp;re=US&amp;spaceId=17"
+          rel="noreferrer"
+          target="_blank"
+          >Tableau des SDK de DJI <i data-icon="MoveUpRight"></i
+        ></a>
+      </div>
+    </dialog>
+    <dialog id="journal" class="panel">
+      <header>
+        <h2>Journal de vol</h2>
+        <button class="icon" data-close aria-label="Fermer"><i data-icon="X"></i></button>
+      </header>
+      <div class="panel-body">
+        <p>Les 30 derniers vols simulés sont conservés dans ce navigateur.</p>
+        <div id="flights"></div>
+      </div>
+    </dialog>
+    <dialog id="media" class="panel">
+      <header>
+        <h2>Médias</h2>
+        <button class="icon" data-close aria-label="Fermer"><i data-icon="X"></i></button>
+      </header>
+      <div class="panel-body" id="media-body"></div>
+    </dialog>
+    <dialog id="settings" class="panel">
+      <header>
+        <h2>Réglages</h2>
+        <button class="icon" data-close aria-label="Fermer"><i data-icon="X"></i></button>
+      </header>
+      <div class="panel-body">
+        <label class="line">Grille de cadrage<input type="checkbox" id="grid-toggle" /></label>
+        <label class="line">Instruments de vol<input type="checkbox" id="hud-toggle" checked /></label>
+        <label class="line">Inclinaison en virage<input type="checkbox" id="tilt-toggle" checked /></label>
+        <label class="line"
+          >Sensibilité des manches<select id="sensitivity">
+            <option value="0.5">Douce</option>
+            <option value="0.75">Modérée</option>
+            <option value="1" selected>Maximale</option>
+          </select></label
+        >
+        <label class="line">Manette de jeu standard<input id="pad" type="checkbox" /></label>
+        <p id="pad-state">
+          Pour jouer à la manette, activez cette option, puis appuyez sur un bouton avec les deux sticks au
+          centre.
+        </p>
+        <button id="reset" class="secondary"><i data-icon="RotateCcw"></i>Réinitialiser la simulation</button>
+      </div>
+    </dialog>
+    <dialog id="keyboard" class="panel">
+      <header>
+        <h2>Commandes</h2>
+        <button class="icon" data-close aria-label="Fermer"><i data-icon="X"></i></button>
+      </header>
+      <div class="panel-body">
+        <label class="line"
+          >Disposition du clavier<select id="keys">
+            <option>AZERTY</option>
+            <option>QWERTY</option>
+          </select></label
+        >
+        <div class="line">
+          Monter / Descendre<span><kbd id="key-up">Z</kbd> <kbd>S</kbd></span>
+        </div>
+        <div class="line">
+          Pivoter à gauche / à droite<span><kbd id="key-left">Q</kbd> <kbd>D</kbd></span>
+        </div>
+        <div class="line">
+          Avancer / Reculer<span><kbd>↑</kbd> <kbd>↓</kbd></span>
+        </div>
+        <div class="line">
+          Translation latérale<span><kbd>←</kbd> <kbd>→</kbd></span>
+        </div>
+        <div class="line">Pause / Reprendre<kbd>Espace</kbd></div>
+        <div class="line">Déclencher la caméra<kbd>C</kbd></div>
+        <div class="line">Plein écran<kbd>F</kbd></div>
+        <p>
+          Faites glisser les manches à la souris ou avec deux doigts. Pour reprendre la main pendant une démo
+          ou un retour, actionnez un axe. Un changement de fenêtre ou l’ouverture d’un panneau met le vol en
+          pause.
+        </p>
+      </div>
+    </dialog>
+    <dialog id="chart" class="panel">
+      <header>
+        <h2>Trajectoire simulée</h2>
+        <button class="icon" data-close aria-label="Fermer"><i data-icon="X"></i></button>
+      </header>
+      <div class="panel-body">
+        <div class="map"><canvas width="1080" height="800"></canvas><span>N</span></div>
+        <p>
+          Le repère H marque le point de départ. Le rayon de vol est limité à 180 m et le plafond à 90 m.
+          Cette carte fictive ne sert pas à la navigation réelle.
+        </p>
+      </div>
+    </dialog>
+  </body>
+</html>
