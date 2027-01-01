@@ -71,7 +71,7 @@ Utilisez les manches à la souris ou avec deux doigts. Pour une manette à deux 
 
 ## DJI Avata 2
 
-Les [deux planches sur fond bleu quadrillé](docs/avata-2/README.md) présentent l’électronique embarquée et le rôle des variateurs entre le calculateur, la batterie et les moteurs. Les liaisons sont schématiques.
+Les [trois planches sur fond bleu quadrillé](docs/avata-2/README.md) présentent l’électronique embarquée et le rôle des variateurs entre le calculateur, la batterie et les moteurs. La troisième planche distingue le trajet USB non confirmé de la consigne et de l’alimentation du moteur avant droit.
 
 DJI indique que [l’Avata 2 ne prend pas en charge les SDK Mobile, Windows ou Onboard](https://support.dji.com/help/content?customId=01700000763&lang=en&paperDocType=ARTICLE&re=US&spaceId=17). Sa [FAQ](https://www.dji.com/fr/avata-2/faq) décrit le transfert de fichiers vers un ordinateur par USB et les accessoires nécessaires au vol réel.
 
