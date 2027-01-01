@@ -1,0 +1,26 @@
+{
+  "dateUTC": "2026-11-12",
+  "before": {
+    "successfulReads": 8,
+    "zeroValues": 4
+  },
+  "preflight": {
+    "successfulReads": 8,
+    "zeroValues": 4
+  },
+  "host": {
+    "intentIntervalMs": 207.2,
+    "startReplyRecorded": false,
+    "stopReplyRecorded": true,
+    "stopIntentToReceiveMs": 2.6
+  },
+  "unpairedFrames": 130,
+  "unpairedWithMatchingSequence": 0,
+  "completed": false,
+  "after": {
+    "successfulReads": 8,
+    "zeroValues": 4
+  },
+  "physicalStopVerified": false,
+  "rotationDurationMs": null
+}

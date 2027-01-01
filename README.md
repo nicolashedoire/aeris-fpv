@@ -35,6 +35,10 @@ Branchez un seul appareil par USB. Sur un Avata 2 sous tension, ouvrez le [panne
 - Les coordonnées, identifiants, données brutes et champs de batterie ne sont ni publiés par le serveur ni enregistrés dans le journal. Le lecteur ne détache aucun pilote et ne modifie pas la configuration du drone.
 - Un message de liaison occupée peut signaler une autre fenêtre active ou une autre application qui utilise déjà le canal. Si le module natif manque, le simulateur reste disponible.
 
+## Archives SkyMind
+
+Le [compte rendu des essais USB au banc](docs/skymind-essais-au-banc.md) rassemble les observations des quatre moteurs du 5 novembre 2026 et l’analyse du journal du 12. L’intervalle de 207,2 ms relevé sur le Mac ne mesure pas la durée de rotation. Un [outil hors ligne](tools/verify-skymind.mjs) permet de contrôler les trois journaux de la reprise et de retrouver le [résultat agrégé](docs/skymind-verification.json).
+
 ## Premier vol simulé
 
 - **Vol démo** effectue un circuit automatique de 43 secondes depuis la base jusqu’à environ 62 m de distance et 17 m de hauteur, puis revient se poser. Agissez sur un axe pour reprendre la main.
