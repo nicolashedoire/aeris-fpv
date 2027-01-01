@@ -6,6 +6,7 @@
 #include <time.h>
 #include <string.h>
 #include "telemetry.h"
+#include "profile.h"
 
 static volatile sig_atomic_t stopped = 0;
 static void quit(int sig) {
@@ -74,7 +75,7 @@ int main(void) {
     libusb_context *ctx = NULL;
     libusb_device **devices = NULL;
     libusb_device_handle *handle = NULL;
-    libusb_device *target = NULL;
+    int headset = 0;
     struct libusb_config_descriptor *config = NULL;
     int result = 1;
     if (libusb_init(&ctx)) return 1;
@@ -84,14 +85,27 @@ int main(void) {
         struct libusb_device_descriptor d;
         if (libusb_get_device_descriptor(devices[i], &d) == 0 &&
             d.idVendor == 0x2ca3 && d.idProduct == 0x0020) {
-            if (target) { result = 3; goto done; }
-            target = devices[i];
+            // The observed Goggles 3 uses the same VID, PID and interface as the aircraft.
+            // Recheck the standard product descriptor on the very handle used for reception.
+            libusb_device_handle *candidate = NULL;
+            unsigned char name[256] = {0};
+            if (!d.iProduct || libusb_open(devices[i], &candidate) < 0) goto done;
+            int n = libusb_get_string_descriptor_ascii(candidate, d.iProduct, name, sizeof(name) - 1);
+            enum usb_profile profile = n > 0 ? product_profile((const char *)name) : UNKNOWN_PROFILE;
+            if (profile == AIRCRAFT && !handle) {
+                handle = candidate;
+                continue;
+            }
+            libusb_close(candidate);
+            if (profile == UNKNOWN_PROFILE) { result = 7; goto done; }
+            if (profile == AIRCRAFT || headset) { result = 8; goto done; }
+            headset = 1;
         }
     }
-    if (!target) { result = 2; goto done; }
-    if (libusb_get_active_config_descriptor(target, &config) < 0) goto done;
+    if (!handle) { result = headset ? 6 : 2; goto done; }
+    if (libusb_get_active_config_descriptor(libusb_get_device(handle), &config) < 0) goto done;
     uint8_t input = input_endpoint(config);
-    if (!input || libusb_open(target, &handle) < 0) goto done;
+    if (!input) goto done;
     if (libusb_claim_interface(handle, 4) < 0) { result = 3; goto done; }
     result = listen_only(handle, input);
     libusb_release_interface(handle, 4);

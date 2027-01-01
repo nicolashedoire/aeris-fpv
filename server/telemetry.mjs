@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
 const program = fileURLToPath(new URL('../.local/receive', import.meta.url))
-const errors = ['timeout', 'unavailable', 'absent', 'busy', 'disconnected', 'timeout']
+const errors = ['timeout', 'unavailable', 'absent', 'busy', 'disconnected', 'timeout', 'goggles', 'unknown', 'multiple']
 const fields = ['height', 'north', 'east', 'down', 'pitch', 'roll', 'yaw']
 export function filterSample(line) {
   try {

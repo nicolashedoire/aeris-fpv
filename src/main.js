@@ -276,15 +276,18 @@ async function checkUsb() {
     /* Le simulateur fonctionne sans diagnostic matériel. */
   }
   const found = info?.status === 'detected'
+  const sources = {
+    avata: 'Avata 2 · USB',
+    goggles: 'DJI Goggles 3',
+    both: 'Avata 2 + Goggles 3',
+    multiple: 'Plusieurs appareils DJI',
+    unknown: 'DJI · USB détecté',
+  }
   const label = found
-    ? info.storage
-      ? 'DJI · Télémétrie USB'
-      : 'DJI · USB détecté'
-    : info?.status === 'absent'
-      ? 'DJI non détecté'
-      : 'USB indisponible'
+    ? sources[info.source] ?? sources.unknown
+    : info?.status === 'absent' ? 'DJI non détecté' : 'USB indisponible'
   el('usb').textContent = label
-  el('usb-detail').textContent = found && info.storage ? 'Stockage USB détecté' : label
+  el('usb-detail').textContent = label
   el('usb').parentElement.classList.toggle('found', found)
 }
 

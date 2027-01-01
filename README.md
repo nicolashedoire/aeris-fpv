@@ -28,8 +28,9 @@ npm run usb
 npm start
 ```
 
-Branchez un seul appareil par USB. Sur un Avata 2 sous tension, ouvrez le [panneau de télémétrie](http://127.0.0.1:4287/#usb) ou cliquez sur **Télémétrie USB** en bas à gauche. Le récepteur attend les messages spontanés. Fermer le panneau, masquer l’onglet ou choisir **Arrêter** interrompt la lecture. Une session dure deux minutes au maximum. Vous pouvez ensuite la relancer.
+Reliez directement l’Avata 2 sous tension au Mac par USB. Ouvrez le [panneau de télémétrie](http://127.0.0.1:4287/#usb) ou cliquez sur le nom de l’appareil en bas à gauche. Le récepteur attend les messages spontanés. Fermer le panneau, masquer l’onglet ou choisir **Arrêter** interrompt la lecture. Une session dure deux minutes au maximum. Vous pouvez ensuite la relancer.
 
+- Si le panneau affiche **Goggles 3 · Casque seul**, le Mac voit uniquement le casque. Branchez directement le drone puis cliquez sur **Relancer**. Avec un drone et un casque reconnus, le lecteur sélectionne le drone. Le branchement simultané a été testé sur des données fictives uniquement.
 - Les deux contrôles d’intégrité et la taille de chaque message sont vérifiés avant affichage. Les mesures sont effacées après 2,5 secondes sans mise à jour. Le mode USB ne se rabat jamais sur des données de simulation.
 - Le décodage de la hauteur relative, de la vitesse et de l’attitude est expérimental. La compatibilité dépend du matériel et du micrologiciel. Vérification au repos uniquement. Les axes et les unités en mouvement restent à valider. Ne pas utiliser pour naviguer, piloter ou déterminer si les moteurs sont à l’arrêt.
 - Les coordonnées, identifiants, données brutes et champs de batterie ne sont ni publiés par le serveur ni enregistrés dans le journal. Le lecteur ne détache aucun pilote et ne modifie pas la configuration du drone.
@@ -67,7 +68,7 @@ DJI indique que [l’Avata 2 ne prend pas en charge les SDK Mobile, Windows ou O
 | Goggles 3 ou Goggles N3 | RC Motion 3 ou FPV Remote Controller 3 |
 | Goggles 2 ou Goggles Integra | RC Motion 2 ou FPV Remote Controller 2 |
 
-Le profil Avata 2 est prédéfini. Le diagnostic de présence macOS lit le registre USB avec `ioreg` et renvoie seulement deux champs, `status` et `storage`. Il ne confirme pas le modèle exact. Le récepteur de télémétrie est distinct et reste inactif tant que son panneau est fermé. Les autres systèmes peuvent exécuter le simulateur sans détection USB.
+L’Avata 2 et les Goggles 3 observés partagent leurs identifiants USB de fabricant et de produit. Le diagnostic macOS lit le registre avec `ioreg` et distingue les profils d’après le début du nom de produit. Il renvoie `status`, `storage` et, en cas de détection, une catégorie `source`. Le nom complet ne quitte jamais le Mac. Le lecteur natif revérifie le profil avant d’ouvrir l’interface de télémétrie. Un modèle inconnu ou une sélection ambiguë bloque la lecture. Cette reconnaissance expérimentale ne certifie pas l’identité de l’appareil. Le récepteur de télémétrie est distinct et reste inactif tant que son panneau est fermé. Les autres systèmes peuvent exécuter le simulateur sans détection USB.
 
 ## Médias et données locales
 
@@ -78,7 +79,7 @@ Le profil Avata 2 est prédéfini. Le diagnostic de présence macOS lit le regis
 
 ## Développement
 
-`npm test` lance les tests du moteur, du diagnostic USB et du serveur avec le lanceur intégré à Node.js. Les tests utilisent des périphériques fictifs. La commande `npm run usb` vérifie également le décodeur sur une trame fictive et des données altérées avant de compiler le récepteur.
+`npm test` lance les tests du simulateur, du diagnostic USB, du serveur et du vérificateur d’archives avec le lanceur intégré à Node.js. Les tests utilisent des périphériques fictifs. La commande `npm run usb` vérifie également le décodeur sur une trame fictive et des données altérées avant de compiler le récepteur.
 
 - `src/flight.js` calcule le mouvement, les limites et le vol automatique. Ce modèle simplifié ne simule ni les obstacles ni l’aérodynamique exacte de l’appareil.
 - `src/scene.js` projette le panorama sur un cylindre et un plan d’eau dans WebGL 2. La vue arrière réutilise le paysage en miroir. Un rendu Canvas prend le relais sans WebGL.

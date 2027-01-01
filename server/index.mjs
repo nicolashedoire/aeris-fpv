@@ -52,7 +52,14 @@ export function aerisServer(scan = inspectUsb, stream = telemetryStream()) {
         if (req.headers['x-aeris'] !== 'local') return stop(403)
         if (path === '/api/telemetry') {
           if (req.method !== 'GET') return stop(405)
-          return stream(res)
+          // Never rely on the cached presence check when opening a stream.
+          const { status, source } = await scan()
+          if (res.destroyed) return
+          if (status === 'detected' && (source === 'avata' || source === 'both')) return stream(res)
+          const error = status === 'absent' ? 'absent'
+            : ['goggles', 'multiple', 'unknown'].includes(source) ? source : 'unavailable'
+          res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
+          return res.end(JSON.stringify({ error }) + '\n')
         }
         if (Date.now() - lastScan > 2500) {
           result = scan()

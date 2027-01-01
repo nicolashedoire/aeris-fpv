@@ -1,6 +1,9 @@
 const messages = {
   waiting: 'En attente du signal USB…',
-  active: 'Données USB en direct',
+  active: 'Avata 2 · Données USB en direct',
+  goggles: 'Goggles 3 · Casque seul',
+  multiple: 'Plusieurs appareils DJI',
+  unknown: 'Modèle DJI non reconnu',
   absent: 'Aucun appareil DJI détecté',
   busy: 'Liaison USB déjà utilisée',
   unavailable: 'Lecture USB indisponible',
@@ -11,6 +14,12 @@ const messages = {
   stopped: 'Lecture arrêtée',
   hidden: 'Lecture suspendue en arrière-plan',
   invalid: 'Données USB illisibles',
+}
+
+const guidance = {
+  goggles: 'Le Mac détecte le casque seul. Pour lire la télémétrie, branchez l’Avata 2 au Mac par USB puis cliquez sur Relancer.',
+  multiple: 'La source est ambiguë. Gardez uniquement l’Avata 2 connecté puis cliquez sur Relancer.',
+  unknown: 'Le nom USB ne correspond à aucun profil connu. La lecture reste désactivée.',
 }
 
 const measures = {
@@ -100,7 +109,7 @@ export function openLive() {
     </div>
     <div class="live-angles">${metric('roll')}${metric('pitch')}${metric('yaw')}</div>
     <div class="live-foot"><strong>Lecture seule</strong><span>Batterie indisponible</span></div>
-    <p>Télémétrie USB expérimentale, non certifiée pour le pilotage. Aucune commande envoyée au drone.</p>`
+    <p></p>`
 
   const state = body.querySelector('[role="status"]')
   const button = body.querySelector('button')
@@ -113,6 +122,8 @@ export function openLive() {
     if (body.dataset.state === key && state.textContent) return
     body.dataset.state = key
     state.textContent = messages[key]
+    body.querySelector('p').textContent = guidance[key] ??
+      'Télémétrie USB expérimentale, non certifiée pour le pilotage. Aucune commande envoyée au drone.'
     button.textContent = request && key !== 'stale' ? 'Arrêter' : 'Relancer'
     if (key === 'active') return
     for (const value of values) value.textContent = '—'
@@ -129,7 +140,7 @@ export function openLive() {
 
   function update(data) {
     if (data?.error) {
-      const known = ['absent', 'busy', 'unavailable', 'timeout', 'disconnected']
+      const known = ['absent', 'busy', 'unavailable', 'timeout', 'disconnected', 'goggles', 'multiple', 'unknown']
       stop(known.includes(data.error) ? data.error : 'unavailable')
       return
     }

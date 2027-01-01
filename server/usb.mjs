@@ -30,6 +30,15 @@ function isStorage(record) {
   return value !== null && Number(value[1]) === MASS_STORAGE
 }
 
+// The Avata 2 and Goggles 3 observed here share the USB vendor and product IDs.
+// Product strings can contain a serial suffix. Return known categories only.
+function profile(record) {
+  const product = record.match(/^[ |]*"USB Product Name"\s*=\s*"([^"\r\n]*)"/im)?.[1] ?? ''
+  if (/^(?:e3t|Avata2)(?:-|$)/i.test(product)) return 'avata'
+  if (/^Goggles3(?:-|$)/i.test(product)) return 'goggles'
+  return 'unknown'
+}
+
 export async function inspectUsb(read = readRegistry) {
   const unavailable = { status: 'unavailable', storage: false }
   let tree
@@ -44,12 +53,16 @@ export async function inspectUsb(read = readRegistry) {
   // With ioreg -r each root starts at column zero, children two columns deeper.
   const devices = tree.split(/^\+-o /m).slice(1)
   if (tree.trim() && !devices.length) return unavailable
-  let detected = false
+  const profiles = []
+  let storage = false
   for (const block of devices) {
     const [device, ...children] = block.split(/^  \+-o /m)
     if (vendor(device) !== DJI_VENDOR) continue
-    detected = true
-    if (children.some(isStorage)) return { status: 'detected', storage: true }
+    profiles.push(profile(device))
+    storage ||= children.some(isStorage)
   }
-  return { status: detected ? 'detected' : 'absent', storage: false }
+  if (!profiles.length) return { status: 'absent', storage: false }
+  const both = profiles.length === 2 && profiles.includes('avata') && profiles.includes('goggles')
+  const source = profiles.length === 1 ? profiles[0] : both ? 'both' : 'multiple'
+  return { status: 'detected', storage, source }
 }

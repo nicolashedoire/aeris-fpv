@@ -53,7 +53,7 @@ test('La télémétrie exclut les identifiants, les positions GPS et les erreurs
 })
 test('Le flux refuse les requêtes étrangères et ne lance pas une lecture sur HEAD', async (t) => {
   let starts = 0
-  const server = aerisServer(undefined, (res) => {
+  const server = aerisServer(async () => ({ status: 'detected', source: 'avata' }), (res) => {
     starts++
     res.end('{"error":"absent"}\n')
   })
@@ -67,5 +67,25 @@ test('Le flux refuse les requêtes étrangères et ne lance pas une lecture sur 
   assert.equal((await fetch(url, { headers, method: 'POST' })).status, 405)
   assert.equal(starts, 0)
   assert.deepEqual(await (await fetch(url, { headers })).json(), { error: 'absent' })
+  assert.equal(starts, 1)
+})
+
+test('une nouvelle lecture vérifie la source USB avant de lancer le récepteur', async (t) => {
+  let source = 'avata', starts = 0
+  const server = aerisServer(async () => ({ status: 'detected', storage: true, source }), (res) => {
+    starts++
+    res.end('{"stream":true}\n')
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const get = async (path) => (await fetch('http://127.0.0.1:' + server.address().port + '/api/' + path,
+    { headers: { 'X-Aeris': 'local' } })).json()
+  assert.equal((await get('usb')).source, 'avata')
+  for (source of ['goggles', 'multiple', 'unknown']) {
+    assert.deepEqual(await get('telemetry'), { error: source })
+  }
+  assert.equal(starts, 0)
+  source = 'both'
+  assert.deepEqual(await get('telemetry'), { stream: true })
   assert.equal(starts, 1)
 })

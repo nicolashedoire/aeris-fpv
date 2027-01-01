@@ -1,8 +1,16 @@
 #include <assert.h>
 #include <stdio.h>
 #include "../native/telemetry.h"
+#include "../native/profile.h"
 
 int main(void) {
+    assert(product_profile("e3t-example") == AIRCRAFT);
+    assert(product_profile("AVATA2") == AIRCRAFT);
+    assert(product_profile("Goggles3-example") == HEADSET);
+    assert(product_profile("e3tX") == UNKNOWN_PROFILE);
+    assert(product_profile("") == UNKNOWN_PROFILE);
+    assert(product_profile("Goggles30") == UNKNOWN_PROFILE);
+    puts("Profils USB hors ligne OK");
     unsigned char f[FRAME_SIZE] = {0x55, FRAME_SIZE, 4, 0, 3, 0, 0, 0, 0, 3, 0x43};
     Sample s;
     f[3] = checksum(f, 3, 0x77, 0x8c);

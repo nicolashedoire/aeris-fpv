@@ -66,6 +66,8 @@ Le programme initial n’écoutait pas pendant l’intervalle central. Le journa
 
 Le récepteur Aeris a lu 27 messages de télémétrie en six secondes sur le Mac. Le flux décrit l’attitude et les déplacements de l’appareil. Il ne donne pas le régime individuel des moteurs. Aucun ordre moteur n’a été envoyé pendant cette vérification.
 
+Lors du branchement des DJI Goggles 3, seul le casque apparaissait dans le registre USB. Son profil présente les mêmes identifiants de fabricant et de produit USB que l’appareil des essais. Aucune mesure compatible avec le décodeur du drone n’a été reçue pendant cette écoute du casque. Le diagnostic distingue désormais les deux profils et signale « Casque seul » si le drone est absent.
+
 ## Vérification hors ligne
 
 Les 14 fichiers de l’archive ZIP du 12 novembre correspondent à la copie extraite. Pour les 13 pièces inscrites au manifeste, la taille et l’empreinte SHA-256 concordent. Cette vérification établit la cohérence interne de la copie.
